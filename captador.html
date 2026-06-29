@@ -61,6 +61,21 @@ details ul{margin-left:16px}
       <label>Quem indicou (opcional)</label>
       <input id="indic" placeholder="Ex.: João — deixe vazio se for contato frio" oninput="gen()">
 
+      <div style="border:1px solid #e7cd97;background:#fff8ec;border-radius:9px;padding:11px;margin-top:12px">
+        <h4 style="font-size:12px;color:#8a6d1e;margin-bottom:6px">⚠️ Antes de abordar — confirme</h4>
+        <label style="font-weight:600;color:#5a4a1e;display:flex;align-items:center;gap:8px;margin:2px 0">
+          <input type="checkbox" id="vdono" onchange="gate()" style="width:auto;flex:none"> Confirmei que é o PROPRIETÁRIO (matrícula / prefeitura)
+        </label>
+        <label>Exclusividade com outra imobiliária?</label>
+        <select id="vexcl" onchange="gate()">
+          <option value="ok">Não tem — mandato aberto (pode seguir)</option>
+          <option value="semanuncio">Não está anunciado (pode seguir)</option>
+          <option value="excl">⛔ EXCLUSIVO de outra imob — DEIXAR QUIETO</option>
+        </select>
+        <div id="block" style="display:none;background:#fde8e4;color:#b23a1e;border-radius:7px;padding:9px;margin-top:9px;font-size:12.5px;font-weight:700">⛔ Imóvel exclusivo de outra imobiliária — não abordar. Salve como descartado e siga pro próximo.</div>
+        <div id="warn" style="display:none;background:#fff3cd;color:#8a6d1e;border-radius:7px;padding:9px;margin-top:9px;font-size:12.5px">☝️ Confirme que é o proprietário antes de enviar.</div>
+      </div>
+
       <div class="msgbox">
         <h4>1) Primeiro contato</h4>
         <textarea id="m1"></textarea>
@@ -110,7 +125,7 @@ details ul{margin-left:16px}
 </div>
 
 <script>
-var STAGES=["A contatar","1º contato enviado","Respondeu","Conversando","Visita marcada","Captei ✅","Descartado"];
+var STAGES=["Verificando","A contatar","1º contato enviado","Respondeu","Conversando","Visita marcada","Captei ✅","Descartado","Descartado (exclusivo)"];
 function fone(t){var d=(t||"").replace(/\D/g,"");if(d.length>=10&&d.slice(0,2)!=="55")d="55"+d;return d;}
 function val(id){return document.getElementById(id).value.trim();}
 function msgs(){
@@ -128,6 +143,16 @@ function gen(){
   var f=fone(val("tel"));
   document.getElementById("wa1").href="https://wa.me/"+f+"?text="+encodeURIComponent(val("m1")||dm[0]);
   document.getElementById("wa2").href="https://wa.me/"+f+"?text="+encodeURIComponent(val("m2")||dm[1]);
+  gate();
+}
+function gate(){
+  var excl=document.getElementById("vexcl").value;
+  var dono=document.getElementById("vdono").checked;
+  var blocked=(excl==="excl");
+  document.getElementById("block").style.display=blocked?"block":"none";
+  document.getElementById("warn").style.display=(!blocked&&!dono)?"block":"none";
+  var dis=blocked||!dono;
+  ["wa1","wa2"].forEach(function(id){var e=document.getElementById(id);e.style.pointerEvents=dis?"none":"";e.style.opacity=dis?".4":"1";});
 }
 function copy(id){var t=document.getElementById(id);t.select();document.execCommand("copy");navigator.clipboard&&navigator.clipboard.writeText(t.value);alert("Copiado!");}
 function tab(n){for(var i=1;i<=3;i++){document.getElementById("p"+i).style.display=i==n?"block":"none";document.getElementById("t"+i).className=i==n?"on":"";}if(n==2)render();}
@@ -135,11 +160,14 @@ function load(){try{return JSON.parse(localStorage.getItem("capt")||"[]")}catch(
 function save(a){localStorage.setItem("capt",JSON.stringify(a));document.getElementById("cnt").textContent=a.length;}
 function salvar(){
   if(!val("nome")&&!val("tel")){alert("Põe ao menos nome ou telefone.");return;}
+  var excl=document.getElementById("vexcl").value, dono=document.getElementById("vdono").checked;
+  var st = excl==="excl" ? "Descartado (exclusivo)" : (!dono ? "Verificando" : "1º contato enviado");
   var a=load();
-  a.unshift({nome:val("nome"),tel:fone(val("tel")),telraw:val("tel"),imovel:val("imovel"),indic:val("indic"),status:"1º contato enviado",d:new Date().toLocaleDateString("pt-BR")});
+  a.unshift({nome:val("nome"),tel:fone(val("tel")),telraw:val("tel"),imovel:val("imovel"),indic:val("indic"),dono:dono,excl:excl,status:st,d:new Date().toLocaleDateString("pt-BR")});
   save(a);
-  ["nome","tel","imovel","indic"].forEach(function(x){document.getElementById(x).value=""});gen();
-  alert("Salvo no funil!");tab(2);
+  ["nome","tel","imovel","indic"].forEach(function(x){document.getElementById(x).value=""});
+  document.getElementById("vdono").checked=false;document.getElementById("vexcl").value="ok";gen();
+  alert(st==="Descartado (exclusivo)"?"Salvo como descartado (exclusivo).":"Salvo no funil!");tab(2);
 }
 function render(){
   var a=load(),L=document.getElementById("lista");
@@ -147,8 +175,9 @@ function render(){
   L.innerHTML=a.map(function(c,i){
     var opts=STAGES.map(function(s){return "<option"+(s==c.status?" selected":"")+">"+s+"</option>"}).join("");
     var wa=c.tel?"https://wa.me/"+c.tel:"#";
+    var flags=(c.dono?"✅ dono":"⚠️ dono não confirmado")+" · "+(c.excl==="excl"?"⛔ exclusivo":(c.excl==="semanuncio"?"sem anúncio":"mandato aberto"));
     return "<div class='item'><div class='nm'>"+(c.nome||"(sem nome)")+"</div>"+
-      "<div class='im'>"+(c.imovel||"")+(c.indic?" · indicação: "+c.indic:"")+"<br><span style='color:#999'>"+(c.telraw||c.tel||"")+" · "+(c.d||"")+"</span></div>"+
+      "<div class='im'>"+(c.imovel||"")+(c.indic?" · indicação: "+c.indic:"")+"<br><span style='color:#8a6d1e;font-size:11px'>"+flags+"</span><br><span style='color:#999'>"+(c.telraw||c.tel||"")+" · "+(c.d||"")+"</span></div>"+
       "<select onchange='setst("+i+",this.value)'>"+opts+"</select>"+
       "<div class='row' style='margin-top:8px'>"+
         "<a class='mini wa' style='color:#fff' target='_blank' href='"+wa+"'>WhatsApp</a>"+
