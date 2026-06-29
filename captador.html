@@ -77,7 +77,7 @@ details ul{margin-left:16px}
       </div>
 
       <div class="msgbox">
-        <h4>1) Primeiro contato</h4>
+        <h4>1) Primeiro contato — confirmar se é o proprietário</h4>
         <textarea id="m1"></textarea>
         <div class="row">
           <a class="btn wa" id="wa1" target="_blank" rel="noopener">Enviar no WhatsApp</a>
@@ -86,7 +86,7 @@ details ul{margin-left:16px}
       </div>
 
       <div class="msgbox">
-        <h4>2) Como trabalhamos (manda quando ele responder)</h4>
+        <h4>2) Apresentação (manda só DEPOIS que ele confirmar que é o dono)</h4>
         <textarea id="m2"></textarea>
         <div class="row">
           <a class="btn wa" id="wa2" target="_blank" rel="noopener">Enviar no WhatsApp</a>
@@ -129,11 +129,14 @@ var STAGES=["Verificando","A contatar","1º contato enviado","Respondeu","Conver
 function fone(t){var d=(t||"").replace(/\D/g,"");if(d.length>=10&&d.slice(0,2)!=="55")d="55"+d;return d;}
 function val(id){return document.getElementById(id).value.trim();}
 function msgs(){
-  var n=val("nome")||"tudo bem", im=val("imovel")||"seu imóvel", ind=val("indic");
+  var n=val("nome"), ind=val("indic");
+  var alvo = val("imovel") ? ("o proprietário deste imóvel: "+val("imovel")) : "o proprietário do imóvel anunciado";
+  // MSG 1 = SEMPRE confirma se é o dono ANTES de apresentar (número do Checkonn pode estar errado/antigo)
   var m1 = ind
-    ? "Olá, "+(val("nome")||"")+"! Aqui é o Mateus, da Gregório Imóveis. O "+ind+" me passou seu contato 😊 Trabalho com divulgação de imóveis e tenho clientes procurando na região do "+im+". Posso me apresentar rapidinho?"
-    : "Olá"+(val("nome")?", "+val("nome"):"")+", tudo bem? Aqui é o Mateus, da Gregório Imóveis. Vi o "+im+" e gostaria de me apresentar — talvez eu consiga somar com comprador qualificado e uma divulgação forte. Pode ser?";
-  var m2 = "Pra você ter uma ideia do nosso trabalho: tratamos cada casa como um produto, com fotos e vídeo profissionais e divulgação direcionada pra quem realmente compra.\n📲 Instagram: instagram.com/reidascasas.pf\n🌐 Site: reidascasaspf.com.br\nComprador qualificado, discrição e acompanhamento até a venda. Quando fica bom pra você uma conversa rápida — ou eu passar pra conhecer o imóvel?";
+    ? "Olá"+(n?", "+n:"")+"! Aqui é o Mateus, da Gregório Imóveis (Passo Fundo). O "+ind+" me passou seu contato dizendo que você é "+alvo+" — é isso mesmo? 🙂"
+    : "Olá, tudo bem? Aqui é o Mateus, da Gregório Imóveis (Passo Fundo). Estou tentando falar com "+alvo+" — falo com a pessoa certa?";
+  // MSG 2 = só depois que ELE confirmar que é o dono
+  var m2 = "Perfeito! Então deixa eu me apresentar 🙂 Trabalho com divulgação de imóveis de alto padrão e tenho clientes qualificados procurando esse perfil. Tratamos cada casa como um produto: fotos e vídeo profissionais + divulgação direcionada pra quem realmente compra.\n📲 Instagram: instagram.com/reidascasas.pf\n🌐 Site: reidascasaspf.com.br\nComprador qualificado e total discrição. Posso somar na venda — podemos conversar?";
   return [m1,m2];
 }
 function gen(){
