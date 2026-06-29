@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Captador Online · Gregório Imóveis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#eef1f6;color:#1b2240;padding-bottom:40px}
+.top{background:#1E2761;color:#fff;padding:18px 16px;text-align:center}
+.top h1{font-size:19px}
+.top p{font-size:11px;color:#c7d2f0;margin-top:3px}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:6px;margin:6px 0 12px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:9px;background:#dfe4ee;font-weight:700;font-size:13px;color:#46506e}
+.tabs button.on{background:#1E2761;color:#fff}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(20,30,70,.07);padding:15px;margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:700;color:#46506e;margin:9px 0 3px}
+input,textarea,select{width:100%;padding:10px;border:1px solid #cdd3e0;border-radius:8px;font-size:14px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+.btn{display:block;width:100%;text-align:center;padding:12px;border:0;border-radius:9px;font-weight:800;font-size:14px;text-decoration:none;margin-top:10px;cursor:pointer}
+.wa{background:#25D366;color:#fff}
+.cp{background:#C8902A;color:#fff}
+.sv{background:#1E2761;color:#fff}
+.gh{background:#eef1f6;color:#1E2761}
+.msgbox{background:#f7f9fc;border:1px solid #e3e8f1;border-radius:9px;padding:10px;margin-top:10px}
+.msgbox h4{font-size:12px;color:#1E2761;margin-bottom:5px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.item{background:#fff;border-radius:11px;box-shadow:0 1px 7px rgba(20,30,70,.07);padding:12px;margin-bottom:10px}
+.item .nm{font-weight:800;color:#1E2761;font-size:15px}
+.item .im{font-size:12.5px;color:#555;margin:2px 0 7px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#eef;color:#1E2761}
+.mini{font-size:12px;padding:7px;border-radius:7px;text-decoration:none;text-align:center;font-weight:700}
+.empty{text-align:center;color:#8a90a6;font-size:13px;padding:24px}
+details{background:#fff;border-radius:11px;box-shadow:0 1px 7px rgba(20,30,70,.06);padding:12px 14px;margin-bottom:10px}
+summary{font-weight:800;color:#1E2761;cursor:pointer;font-size:14px}
+details p,details li{font-size:13px;color:#33405e;margin-top:7px;line-height:1.45}
+details ul{margin-left:16px}
+.q{font-weight:700;color:#1E2761;margin-top:10px}
+.foot{text-align:center;color:#9aa0b4;font-size:11px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="top"><h1>🎯 Captador Online · Gregório</h1><p>Digite o dono + o imóvel → mensagem pronta → 1 toque no WhatsApp</p></div>
+<div class="wrap">
+  <div class="tabs">
+    <button id="t1" class="on" onclick="tab(1)">Novo contato</button>
+    <button id="t2" onclick="tab(2)">Meu funil (<span id="cnt">0</span>)</button>
+    <button id="t3" onclick="tab(3)">Cola</button>
+  </div>
+
+  <!-- NOVO CONTATO -->
+  <div id="p1">
+    <div class="card">
+      <label>Nome do dono</label>
+      <input id="nome" placeholder="Ex.: Tassi" oninput="gen()">
+      <label>Telefone (com DDD)</label>
+      <input id="tel" inputmode="numeric" placeholder="Ex.: 54 99960-8084" oninput="gen()">
+      <label>Imóvel / endereço</label>
+      <input id="imovel" placeholder="Ex.: casa na Rua Tuiuti, Planaltina" oninput="gen()">
+      <label>Quem indicou (opcional)</label>
+      <input id="indic" placeholder="Ex.: João — deixe vazio se for contato frio" oninput="gen()">
+
+      <div class="msgbox">
+        <h4>1) Primeiro contato</h4>
+        <textarea id="m1"></textarea>
+        <div class="row">
+          <a class="btn wa" id="wa1" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+          <button class="btn cp" onclick="copy('m1')">Copiar</button>
+        </div>
+      </div>
+
+      <div class="msgbox">
+        <h4>2) Como trabalhamos (manda quando ele responder)</h4>
+        <textarea id="m2"></textarea>
+        <div class="row">
+          <a class="btn wa" id="wa2" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+          <button class="btn cp" onclick="copy('m2')">Copiar</button>
+        </div>
+      </div>
+
+      <button class="btn sv" onclick="salvar()">＋ Salvar no funil</button>
+    </div>
+  </div>
+
+  <!-- FUNIL -->
+  <div id="p2" style="display:none">
+    <div id="lista"></div>
+  </div>
+
+  <!-- COLA -->
+  <div id="p3" style="display:none">
+    <details open><summary>Como trabalhamos (pitch)</summary>
+      <p>A gente trata cada casa como um produto: <b>fotos e vídeo profissionais</b> e <b>divulgação direcionada</b> pra quem realmente compra.</p>
+      <ul><li>📲 Instagram: instagram.com/reidascasas.pf</li><li>🌐 Site: reidascasaspf.com.br</li></ul>
+      <p>Comprador qualificado, discrição e acompanhamento até a venda.</p>
+    </details>
+    <details><summary>Objeções (respostas)</summary>
+      <p class="q">"Já tenho uma imobiliária."</p><p>Ótimo — a maioria trabalha com mais de uma. O que importa é quem traz o comprador certo. Posso somar, sem exclusividade, e você vê quem entrega.</p>
+      <p class="q">"Vou pensar / falar com a família."</p><p>Claro. Deixo as fotos marcadas e a avaliação pronta pra ajudar a decisão de vocês, sem compromisso.</p>
+      <p class="q">"Acho o valor baixo."</p><p>Por isso uma avaliação certa importa — te mostro o que realmente está vendendo aí na região.</p>
+      <p class="q">"Não tenho pressa."</p><p>Melhor ainda: casa bem divulgada, sem pressa, vende pelo valor cheio.</p>
+    </details>
+    <details><summary>Regras de ouro</summary>
+      <ul><li>Consultor, sem pressão. Respeita o "vou pensar".</li><li>Não promete preço (isso é da avaliação).</li><li>Objetivo de toda conversa: <b>marcar visita/conversa</b>.</li><li>Horário comercial pro 1º contato passa mais confiança.</li></ul>
+    </details>
+  </div>
+
+  <div class="foot">Captador do Radar · Gregório Imóveis · dados ficam só neste aparelho</div>
+</div>
+
+<script>
+var STAGES=["A contatar","1º contato enviado","Respondeu","Conversando","Visita marcada","Captei ✅","Descartado"];
+function fone(t){var d=(t||"").replace(/\D/g,"");if(d.length>=10&&d.slice(0,2)!=="55")d="55"+d;return d;}
+function val(id){return document.getElementById(id).value.trim();}
+function msgs(){
+  var n=val("nome")||"tudo bem", im=val("imovel")||"seu imóvel", ind=val("indic");
+  var m1 = ind
+    ? "Olá, "+(val("nome")||"")+"! Aqui é o Mateus, da Gregório Imóveis. O "+ind+" me passou seu contato 😊 Trabalho com divulgação de imóveis e tenho clientes procurando na região do "+im+". Posso me apresentar rapidinho?"
+    : "Olá"+(val("nome")?", "+val("nome"):"")+", tudo bem? Aqui é o Mateus, da Gregório Imóveis. Vi o "+im+" e gostaria de me apresentar — talvez eu consiga somar com comprador qualificado e uma divulgação forte. Pode ser?";
+  var m2 = "Pra você ter uma ideia do nosso trabalho: tratamos cada casa como um produto, com fotos e vídeo profissionais e divulgação direcionada pra quem realmente compra.\n📲 Instagram: instagram.com/reidascasas.pf\n🌐 Site: reidascasaspf.com.br\nComprador qualificado, discrição e acompanhamento até a venda. Quando fica bom pra você uma conversa rápida — ou eu passar pra conhecer o imóvel?";
+  return [m1,m2];
+}
+function gen(){
+  var dm=msgs();
+  if(document.activeElement.id!=="m1") document.getElementById("m1").value=dm[0];
+  if(document.activeElement.id!=="m2") document.getElementById("m2").value=dm[1];
+  var f=fone(val("tel"));
+  document.getElementById("wa1").href="https://wa.me/"+f+"?text="+encodeURIComponent(val("m1")||dm[0]);
+  document.getElementById("wa2").href="https://wa.me/"+f+"?text="+encodeURIComponent(val("m2")||dm[1]);
+}
+function copy(id){var t=document.getElementById(id);t.select();document.execCommand("copy");navigator.clipboard&&navigator.clipboard.writeText(t.value);alert("Copiado!");}
+function tab(n){for(var i=1;i<=3;i++){document.getElementById("p"+i).style.display=i==n?"block":"none";document.getElementById("t"+i).className=i==n?"on":"";}if(n==2)render();}
+function load(){try{return JSON.parse(localStorage.getItem("capt")||"[]")}catch(e){return[]}}
+function save(a){localStorage.setItem("capt",JSON.stringify(a));document.getElementById("cnt").textContent=a.length;}
+function salvar(){
+  if(!val("nome")&&!val("tel")){alert("Põe ao menos nome ou telefone.");return;}
+  var a=load();
+  a.unshift({nome:val("nome"),tel:fone(val("tel")),telraw:val("tel"),imovel:val("imovel"),indic:val("indic"),status:"1º contato enviado",d:new Date().toLocaleDateString("pt-BR")});
+  save(a);
+  ["nome","tel","imovel","indic"].forEach(function(x){document.getElementById(x).value=""});gen();
+  alert("Salvo no funil!");tab(2);
+}
+function render(){
+  var a=load(),L=document.getElementById("lista");
+  if(!a.length){L.innerHTML="<div class='empty'>Nenhum dono no funil ainda.<br>Vá em \"Novo contato\".</div>";return;}
+  L.innerHTML=a.map(function(c,i){
+    var opts=STAGES.map(function(s){return "<option"+(s==c.status?" selected":"")+">"+s+"</option>"}).join("");
+    var wa=c.tel?"https://wa.me/"+c.tel:"#";
+    return "<div class='item'><div class='nm'>"+(c.nome||"(sem nome)")+"</div>"+
+      "<div class='im'>"+(c.imovel||"")+(c.indic?" · indicação: "+c.indic:"")+"<br><span style='color:#999'>"+(c.telraw||c.tel||"")+" · "+(c.d||"")+"</span></div>"+
+      "<select onchange='setst("+i+",this.value)'>"+opts+"</select>"+
+      "<div class='row' style='margin-top:8px'>"+
+        "<a class='mini wa' style='color:#fff' target='_blank' href='"+wa+"'>WhatsApp</a>"+
+        "<a class='mini gh' onclick='del("+i+")'>Remover</a>"+
+      "</div></div>";
+  }).join("");
+}
+function setst(i,v){var a=load();a[i].status=v;save(a);}
+function del(i){if(confirm("Remover este contato?")){var a=load();a.splice(i,1);save(a);render();}}
+gen();save(load());
+</script>
+</body>
+</html>
